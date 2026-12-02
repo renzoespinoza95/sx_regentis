@@ -181,13 +181,13 @@
                         p.stock || 0
                     ) <= 0
 
-                            ?
+                        ?
 
-                            'text-red-500 font-semibold'
+                        'text-red-500 font-semibold'
 
-                            :
+                        :
 
-                            'text-green-600'
+                        'text-green-600'
 
                         ">
 
@@ -610,6 +610,16 @@ function selectProducto(p) {
 function agregarProducto(p) {
 
     emit('add', p)
+
+    toastRef.value?.show({
+
+        text:
+            'Pedido agregado',
+
+        type:
+            'success'
+
+    })
 
 }
 

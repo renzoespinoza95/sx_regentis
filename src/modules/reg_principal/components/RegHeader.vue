@@ -1,150 +1,95 @@
 <template>
-  <div class="fixed top-0 left-0 right-0 z-50 flex justify-between items-center px-4 pt-4 pb-3" :style="headerStyle">
+  <div class="rp-header fixed top-0 left-0 right-0 z-50">
 
-    <div class="flex items-center gap-2">
+    <div class="rp-header-in">
 
-      <div class="
-      w-10
-      h-10
+      <!-- LOGO -->
+      <div class="rp-brand" @click="irSeccion('rp-top')">
 
-      rounded-full
+        <div class="rp-logo">
 
-      bg-white
-
-      flex
-      items-center
-      justify-center
-
-      shadow-[0_4px_12px_rgba(0,0,0,0.12)]
-
-      overflow-hidden
-    ">
-
-        <img src="https://barsi-img.b-cdn.net/recursos/logo-regentis.png" class="w-full h-full object-cover"
-          draggable="false" />
-
-      </div>
-
-      <span class="font-semibold text-lg text-white">
-        Ofer.lat
-      </span>
-
-    </div>
-
-
-    <div class="flex items-center gap-2">
-
-      <!-- CARRITO -->
-      <div v-if="!isLogged" id="icon-carrito-header" class="relative icon-btn p-0" @click="irCarritoAnonimo">
-
-        <div class="
-      w-full
-      h-full
-
-      flex
-      items-center
-      justify-center
-
-      rounded-full
-
-      bg-gradient-to-br
-
-      from-[#FD7635]
-      via-[#FF934D]
-      to-[#FFB347]
-
-      shadow-[0_0_15px_rgba(253,118,53,.45)]
-    ">
-
-          <i class="fa fa-shopping-cart text-white"></i>
+          <img src="https://barsi-img.b-cdn.net/recursos/logo-regentis.png" class="w-full h-full object-cover"
+            draggable="false" />
 
         </div>
 
-        <span v-if="carritoCount > 0" class="notif-badge">
-
-          {{ carritoCount }}
-
+        <span class="rp-brand-name">
+          Ofer<span class="rp-brand-dot">.lat</span>
         </span>
 
       </div>
 
-      <!-- COMPARTIR -->
-      <div class="relative icon-btn p-0" @click="showCompartir = true">
+      <!-- NAVEGACIÓN -->
+      <nav class="rp-nav">
+        <button type="button" @click="irSeccion('rp-rubros')">Rubros</button>
+        <button type="button" @click="irSeccion('rp-negocios')">Negocios</button>
+      </nav>
 
-        <div class="
-      w-full
-      h-full
+      <!-- ICONOS -->
+      <div class="flex items-center gap-2">
 
-      flex
-      items-center
-      justify-center
+        <!-- CARRITO -->
+        <div v-if="!isLogged" id="icon-carrito-header" class="relative icon-btn p-0" @click="irCarritoAnonimo">
 
-      rounded-full
+          <div class="ic-fill ic-cart">
 
-      bg-gradient-to-br
+            <i class="fa fa-shopping-cart"></i>
 
-      from-[#FD7635]
-      via-[#FF934D]
-      to-[#FFB347]
+          </div>
 
-      shadow-[0_0_15px_rgba(253,118,53,.45)]
-    ">
+          <span v-if="carritoCount > 0" class="notif-badge">
 
-          <i class="fa fa-mail-forward text-white"></i>
+            {{ carritoCount }}
 
-        </div>
-
-      </div>
-
-      <!-- NO LOGUEADO -->
-      <button v-if="!isLogged" @click="irLogin" class="icon-btn p-0">
-
-        <div class="
-      w-full
-      h-full
-
-      flex
-      items-center
-      justify-center
-
-      rounded-full
-
-      bg-gradient-to-br
-
-      from-[#FD7635]
-      via-[#FF934D]
-      to-[#FFB347]
-
-      shadow-[0_0_15px_rgba(253,118,53,.45)]
-    ">
-
-          <i class="fa fa-user text-white"></i>
+          </span>
 
         </div>
 
-      </button>
+        <!-- COMPARTIR -->
+        <div class="relative icon-btn p-0" @click="showCompartir = true">
 
-      <!-- LOGUEADO -->
-      <div v-else class="relative icon-btn p-0" @click="abrirMenuUsuario">
+          <div class="ic-fill ic-share">
 
-        <div class="avatar-mask">
+            <i class="fa fa-mail-forward"></i>
 
-          <img :src="user?.img_perfil
-            ||
-            'https://picsum.photos/80'
-            " class="
+          </div>
+
+        </div>
+
+        <!-- NO LOGUEADO -->
+        <button v-if="!isLogged" @click="irLogin" class="icon-btn p-0">
+
+          <div class="ic-fill ic-user">
+
+            <i class="fa fa-user"></i>
+
+          </div>
+
+        </button>
+
+        <!-- LOGUEADO -->
+        <div v-else class="relative icon-btn p-0" @click="abrirMenuUsuario">
+
+          <div class="avatar-mask">
+
+            <img :src="user?.img_perfil
+              ||
+              'https://picsum.photos/80'
+              " class="
           w-full
           h-full
           object-cover
         " />
 
+          </div>
+
+          <span v-if="favoritosCount > 0" class="notif-badge">
+
+            {{ favoritosCount }}
+
+          </span>
+
         </div>
-
-        <span v-if="favoritosCount > 0" class="notif-badge">
-
-          {{ favoritosCount }}
-
-        </span>
 
       </div>
 
@@ -167,7 +112,6 @@
 <script setup>
 import { useRouter, useRoute } from 'vue-router'
 import { useUsuario } from '../../../services/usuarioService.js'
-import { useMercado } from '../../../services/useMercado.js'
 import ModalUsuario from '../../../components/ModalUsuario.vue'
 import ModalMenuUsuario from '../../../components/ModalMenuUsuario.vue'
 import { useTienda } from '../../../services/useTienda.js'
@@ -270,32 +214,18 @@ const showPinDialog =
   ref(false)
 
 /* =========================================
-   MERCADO
+   NAVEGACIÓN INTERNA (rubros / negocios)
 ========================================= */
-const { mercado } = useMercado()
+function irSeccion(id) {
 
-/* =========================================
-   🔥 EVITAR NULL
-========================================= */
-const headerStyle = computed(() => {
+  document
+    .getElementById(id)
+    ?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    })
 
-  const color =
-
-    mercado.value?.topnavbar_color
-
-    ||
-
-    '#FD7635'
-
-  return {
-
-    background: color,
-
-    '--header-color': color
-
-  }
-
-})
+}
 
 function irLogin() {
 
@@ -511,108 +441,182 @@ const carritoCount = computed(() => {
 </script>
 
 <style scoped>
-.icon-btn {
+/* ============================= */
+/* BARRA                         */
+/* ============================= */
 
-  width: 36px;
-  height: 36px;
-
-  position: relative;
-
-  background: white;
-
-  border-radius: 50%;
-
-  overflow: visible;
-  /* SOLO PARA EL BADGE */
-
+.rp-header {
+  background: var(--bg);
+  border-bottom: var(--bw) solid var(--ink);
 }
 
-.avatar-mask {
+.rp-header-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  height: 66px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
 
-  width: 100%;
-  height: 100%;
+/* ============================= */
+/* LOGO                          */
+/* ============================= */
 
-  border-radius: 50%;
+.rp-brand {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  cursor: pointer;
+  user-select: none;
+}
 
+.rp-logo {
+  width: 40px;
+  height: 40px;
   overflow: hidden;
-  /* SOLO LA FOTO */
+  border-radius: 50%;
+  border: var(--bw) solid var(--ink);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.rp-brand-name {
+  font-family: var(--font-title);
+  font-size: 1.3rem;
+  font-weight: var(--title-weight);
+  font-style: var(--title-style);
+  line-height: 1;
+  letter-spacing: var(--title-ls);
+  text-transform: var(--title-case);
+  color: var(--ink);
+}
+
+.rp-brand-dot {
+  margin-left: 1px;
+  font-family: var(--font-deco);
+  font-size: calc(1.5rem * var(--deco-scale));
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--primary);
+}
+
+/* ============================= */
+/* NAVEGACIÓN (solo pantallas    */
+/* medianas o grandes)           */
+/* ============================= */
+
+.rp-nav {
+  display: none;
+}
+
+@media (min-width: 640px) {
+
+  .rp-nav {
+    display: flex;
+    gap: 1.6rem;
+    margin-left: auto;
+    margin-right: 1.2rem;
+  }
 
 }
 
+.rp-nav button {
+  padding: .2rem 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: var(--label-ls);
+  text-transform: var(--label-case);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color .15s;
+}
 
+.rp-nav button:hover {
+  border-bottom-color: var(--primary);
+}
+
+/* ============================= */
+/* ICONOS                        */
+/* ============================= */
+
+.icon-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: var(--bw) solid var(--ink);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform .1s, box-shadow .1s;
+  /* SOLO PARA EL BADGE */
+  overflow: visible;
+}
 
 .icon-btn:active {
-  transform: scale(0.9);
+  transform: translate(2px, 2px);
+  box-shadow: none;
 }
 
 .icon-btn i {
   font-size: 14px;
+  color: var(--ink);
+}
+
+.ic-fill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.ic-cart {
+  background: var(--accent);
+}
+
+.ic-share {
+  background: var(--secondary);
+}
+
+.ic-user {
+  background: var(--primary);
+}
+
+.avatar-mask {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  /* SOLO LA FOTO */
+  overflow: hidden;
 }
 
 .notif-badge {
-
   position: absolute;
-
-  top: -7px;
-
-  right: -8px;
-
-  min-width: 20px;
-
-  height: 20px;
-
-  padding: 0 4px;
-
-  background: #EF4444;
-
-  color: white;
-
-  font-size: 10px;
-
-  display: flex;
-
-  align-items: center;
-
-  justify-content: center;
-
-  border-radius: 9999px;
-
-  font-weight: 700;
-
+  top: -9px;
+  right: -9px;
   z-index: 100;
-
-  box-shadow:
-    0 2px 8px rgba(0, 0, 0, .25);
-
-}
-
-.icon-btn {
-
-  overflow: visible;
-
-}
-
-.logo-box {
   display: flex;
   align-items: center;
-  gap: 10px;
-}
-
-.logo-img {
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  object-fit: cover;
-  background: white;
-  padding: 3px;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
-}
-
-.logo-text {
-  color: white;
-  font-size: 18px;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border: 2px solid var(--ink);
+  border-radius: 9999px;
+  background: #EF4444;
+  color: #fff;
+  font-size: 10px;
   font-weight: 700;
-  line-height: 1.1;
-  max-width: 170px;
 }
 </style>

@@ -2,191 +2,43 @@
 
     <div class="mt-4 flex justify-center">
 
-        <div class="
-                relative
-
-                w-full
-                md:max-w-md
-                lg:max-w-lg
-
-                h-[280px]
-
-                overflow-hidden
-
-                rounded-b-3xl
-
-                select-none
-            " @mousedown="startDrag" @mousemove="onDrag" @mouseup="stopDrag" @mouseleave="stopDrag"
+        <div class="slider-root relative w-full md:max-w-md lg:max-w-lg h-[280px] overflow-hidden select-none"
+            @mousedown="startDrag" @mousemove="onDrag" @mouseup="stopDrag" @mouseleave="stopDrag"
             @touchstart="startTouch" @touchend="endTouch">
 
-            <!-- FONDO -->
-
-            <!-- FONDO PREMIUM -->
-
-            <div class="
-        absolute
-        inset-0
-    " style="
-        background-color: #d8c78d;
-
-        background-image:
-
-            radial-gradient(
-                circle at center center,
-                rgba(120, 90, 20, 0.10) 2px,
-                transparent 2px
-            ),
-
-            repeating-linear-gradient(
-                45deg,
-                rgba(120, 90, 20, 0.08) 0px,
-                rgba(120, 90, 20, 0.08) 2px,
-                transparent 2px,
-                transparent 12px
-            ),
-
-            repeating-linear-gradient(
-                -45deg,
-                rgba(255,255,255,0.18) 0px,
-                rgba(255,255,255,0.18) 2px,
-                transparent 2px,
-                transparent 12px
-            ),
-
-            linear-gradient(
-                180deg,
-                #efe2b2 0%,
-                #d8c78d 45%,
-                #c7b16f 100%
-            );
-    ">
-            </div>
+            <!-- FONDO (usa los colores del tema) -->
+            <div class="slider-bg absolute inset-0"></div>
 
             <!-- SLIDER -->
+            <div class="absolute inset-0 flex transition-transform duration-500"
+                :style="{ transform: `translateX(-${index * 100}%)` }">
 
-            <div class="
-                    absolute
-                    inset-0
+                <div v-for="(img, i) in imagenes" :key="i"
+                    class="min-w-full flex items-center justify-center cursor-pointer" @click="abrirStory">
 
-                    flex
-
-                    transition-transform
-                    duration-500
-                " :style="{
-
-                    transform:
-
-                        `translateX(-${index * 100}%)`
-
-                }">
-
-                <div v-for="(img, i) in imagenes" :key="i" class="
-                        min-w-full
-
-                        flex
-                        items-center
-                        justify-center
-
-                        cursor-pointer
-                    " @click="abrirStory">
-
-                    <img :src="img" class="
-                            w-full
-                            h-full
-                            object-contain
-                            p-2
-                        ">
+                    <img :src="img" class="w-full h-full object-contain p-2">
 
                 </div>
 
             </div>
 
             <!-- IZQUIERDA -->
-
-            <button v-if="
-                index > 0
-            " @click.stop="prev" class="
-                    absolute
-
-                    left-3
-                    top-1/2
-
-                    -translate-y-1/2
-
-                    w-10
-                    h-10
-
-                    rounded-full
-
-                    bg-black/40
-
-                    text-white
-                ">
-
+            <button v-if="index > 0" @click.stop="prev"
+                class="nav-btn absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full">
                 <i class="fa fa-chevron-left"></i>
-
             </button>
 
             <!-- DERECHA -->
-
-            <button v-if="
-                index < imagenes.length - 1
-            " @click.stop="next" class="
-                    absolute
-
-                    right-3
-                    top-1/2
-
-                    -translate-y-1/2
-
-                    w-10
-                    h-10
-
-                    rounded-full
-
-                    bg-black/40
-
-                    text-white
-                ">
-
+            <button v-if="index < imagenes.length - 1" @click.stop="next"
+                class="nav-btn absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full">
                 <i class="fa fa-chevron-right"></i>
-
             </button>
 
             <!-- DOTS -->
+            <div class="absolute bottom-3 left-0 w-full flex justify-center gap-2">
 
-            <div class="
-                    absolute
-
-                    bottom-3
-                    left-0
-
-                    w-full
-
-                    flex
-                    justify-center
-
-                    gap-2
-                ">
-
-                <div v-for="(img, i) in imagenes" :key="i" class="
-                        w-2.5
-                        h-2.5
-
-                        rounded-full
-
-                        transition-all
-                    " :class="i === index
-
-                        ?
-
-                        'bg-white'
-
-                        :
-
-                        'bg-white/40'
-
-                        ">
+                <div v-for="(img, i) in imagenes" :key="i" class="dot w-2.5 h-2.5 rounded-full transition-all"
+                    :class="{ 'dot-active': i === index }">
                 </div>
 
             </div>
@@ -528,3 +380,54 @@ onUnmounted(
 )
 
 </script>
+
+<style scoped>
+.slider-root {
+    border-radius: 0 0 var(--radius, 24px) var(--radius, 24px);
+}
+
+/* Fondo con patrón generado a partir de los colores del tema */
+.slider-bg {
+    background-color: color-mix(in srgb, var(--secondary) 28%, var(--bg));
+    background-image:
+        radial-gradient(circle at center center,
+            color-mix(in srgb, var(--primary) 16%, transparent) 2px,
+            transparent 2px),
+        repeating-linear-gradient(45deg,
+            color-mix(in srgb, var(--primary) 10%, transparent) 0px,
+            color-mix(in srgb, var(--primary) 10%, transparent) 2px,
+            transparent 2px,
+            transparent 12px),
+        repeating-linear-gradient(-45deg,
+            color-mix(in srgb, var(--bg) 45%, transparent) 0px,
+            color-mix(in srgb, var(--bg) 45%, transparent) 2px,
+            transparent 2px,
+            transparent 12px),
+        linear-gradient(180deg,
+            color-mix(in srgb, var(--secondary) 12%, var(--bg)) 0%,
+            color-mix(in srgb, var(--secondary) 32%, var(--bg)) 45%,
+            color-mix(in srgb, var(--secondary) 55%, var(--bg)) 100%);
+    background-size: 24px 24px, auto, auto, auto;
+}
+
+.nav-btn {
+    background: color-mix(in srgb, var(--primary) 80%, transparent);
+    color: var(--on-primary, #fff);
+    border: 2px solid var(--bg);
+    transition: transform .15s, background .15s;
+}
+
+.nav-btn:active {
+    transform: translateY(-50%) scale(.92);
+}
+
+.dot {
+    background: color-mix(in srgb, var(--primary) 30%, transparent);
+    border: 1px solid var(--bg);
+}
+
+.dot-active {
+    background: var(--primary);
+    transform: scale(1.25);
+}
+</style>

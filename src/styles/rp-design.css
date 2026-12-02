@@ -1,0 +1,128 @@
+/* ==========================================================
+   🎨 DISEÑO NEO-BRUTALISTA COMPARTIDO
+   Lo usan reg_principal y mod_404.
+
+   Lee las variables del tema (--bg, --primary, --secondary,
+   --accent, --ink, --c1..--c4, --bw, --radius, --pill,
+   --shadow, --title-case, --hero-bg, --btn-bg ...).
+
+   Los valores de :where(.rp-page) son la paleta y personalidad
+   POR DEFECTO (clog_pop). :where() les quita especificidad
+   para que cualquier tema (.tienda-theme) los reemplace.
+========================================================== */
+
+:where(.rp-page) {
+
+  /* paleta */
+  --bg: #FBF3E0;
+  --primary: #FF5FB5;
+  --secondary: #B79CFF;
+  --accent: #FFE14D;
+  --text: #141414;
+  --ink: #141414;
+  --c1: #B79CFF;
+  --c2: #FF8A3D;
+  --c3: #FFE14D;
+  --c4: #5EE0B2;
+
+  /* fuentes */
+  --font-title: "Archivo Black", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-deco: "Caveat", cursive;
+  --title-weight: 400;
+  --deco-scale: 1;
+
+  /* forma */
+  --bw: 3px;
+  --radius: 20px;
+  --radius-sm: 14px;
+  --pill: 999px;
+  --shadow: 5px 5px 0 var(--ink);
+  --shadow-sm: 3px 3px 0 var(--ink);
+  --shadow-lg: 8px 8px 0 var(--ink);
+
+  /* texto */
+  --title-case: uppercase;
+  --title-ls: -.01em;
+  --title-style: normal;
+  --label-case: uppercase;
+  --label-ls: .08em;
+
+  /* detalles */
+  --hl-rot: -1.5deg;
+  --frame-rot: 1.5deg;
+
+  /* fondos y botones */
+  --hero-bg: var(--primary);
+  --hero-fg: var(--ink);
+  --page-bg: var(--bg);
+  --marquee-bg: var(--ink);
+  --marquee-fg: var(--bg);
+  --btn-bg: var(--ink);
+  --btn-fg: var(--bg);
+  --btn-shadow: 4px 4px 0 var(--accent);
+  --stats-bg: var(--c4);
+  --chip-active: var(--accent);
+}
+
+.rp-page {
+  background: var(--page-bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+/* al navegar con los botones, que no tape el navbar fijo */
+.rp-page [id^="rp-"] {
+  scroll-margin-top: 66px;
+}
+
+.rp-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.rp-sec {
+  padding: clamp(2rem, 6vw, 3.5rem) 0;
+  border-bottom: var(--bw) solid var(--ink);
+}
+
+.rp-head {
+  margin-bottom: 1.4rem;
+}
+
+.rp-script {
+  display: block;
+  margin-bottom: .2rem;
+  font-family: var(--font-deco);
+  font-size: calc(1.5rem * var(--deco-scale));
+  line-height: 1;
+  color: var(--ink);
+  transform: rotate(-2deg);
+  transform-origin: left center;
+}
+
+/* .rp-page delante: gana al h2 del base_css del tema */
+.rp-page .rp-title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: clamp(1.9rem, 5vw, 3rem);
+  font-weight: var(--title-weight);
+  font-style: var(--title-style);
+  line-height: 1.05;
+  letter-spacing: var(--title-ls);
+  text-transform: var(--title-case);
+  color: var(--ink);
+}
+
+.rp-mark {
+  display: inline-block;
+  padding: 0 .3em;
+  background: var(--accent);
+  border: var(--bw) solid var(--ink);
+  border-radius: calc(var(--radius-sm) / 2);
+  box-shadow: var(--shadow-sm);
+  transform: rotate(var(--hl-rot));
+}

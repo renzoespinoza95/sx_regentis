@@ -1,6 +1,6 @@
 <template>
   <div class="flex items-center gap-2 mt-3">
-    <div class="text-yellow-400 text-lg">
+    <div class="rating-stars text-lg">
       <i class="fa fa-star"></i>
       <i class="fa fa-star"></i>
       <i class="fa fa-star"></i>
@@ -8,7 +8,7 @@
       <i class="fa fa-star-half-o"></i>
     </div>
 
-    <span class="bg-orange-500 text-white text-xs px-3 py-1 rounded-full">
+    <span class="rating-badge text-xs px-3 py-1 rounded-full">
       4.5/5
     </span>
   </div>
@@ -16,3 +16,14 @@
 
 <script setup>
 </script>
+
+<style scoped>
+.rating-stars {
+  color: var(--secondary);
+}
+
+.rating-badge {
+  background: var(--primary);
+  color: var(--on-primary, #fff);
+}
+</style>

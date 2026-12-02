@@ -1,7 +1,7 @@
 <template>
 
     <div class="tn-page min-h-screen pt-[66px]" :class="temaActivo ? ['tienda-theme', 'tn-fondo-patron'] : []"
-        :style="fondoStyle">
+        :style="rootStyle">
 
         <NegpresHeader />
 
@@ -54,6 +54,33 @@ import { useMercado } from '../../../../services/useMercado.js'
 import { cssToObject } from '../../../../services/useCss.js'
 import GsapToast from '../../../../components/layout/GsapToast.vue'
 import GsapConfetti from '../../../../components/layout/GsapConfetti.vue'
+
+
+/* =========================
+   🌀 FORMA FESTONEADA (círculos con olas)
+   Misma forma que usa CV2K_negocio en "Más vendidos"
+========================= */
+
+function buildScallop(lobes = 12, amp = 0.032, base = 0.455, steps = 200) {
+
+    const pts = []
+
+    for (let i = 0; i < steps; i++) {
+
+        const t = (i / steps) * Math.PI * 2
+        const r = base + amp * Math.cos(lobes * t)
+
+        pts.push(
+            `${(50 + r * 100 * Math.cos(t)).toFixed(2)}% ${(50 + r * 100 * Math.sin(t)).toFixed(2)}%`
+        )
+
+    }
+
+    return `polygon(${pts.join(',')})`
+
+}
+
+const SCALLOP = buildScallop()
 
 
 /* =========================
@@ -296,12 +323,25 @@ const fondoStyle = computed(() => {
 
 })
 
+/* Con tema: solo la forma festoneada (el fondo lo pone la clase).
+   Sin tema: el fondo legacy de siempre. */
+const rootStyle = computed(() => {
+
+    if (temaActivo.value) {
+        return { '--scallop': SCALLOP }
+    }
+
+    return fondoStyle.value
+
+})
+
 </script>
 
 <style scoped>
 /*
  * El tema cambia la fuente y el color base de la página.
- * Las tarjetas de producto conservan su tipografía y colores originales.
+ * Las tarjetas de producto conservan su tipografía original;
+ * sus colores (texto y botones) los toma ProductCard del tema.
  */
 .mz-productos {
     font-family: var(--font-sans, "Montserrat", ui-sans-serif, system-ui, sans-serif);

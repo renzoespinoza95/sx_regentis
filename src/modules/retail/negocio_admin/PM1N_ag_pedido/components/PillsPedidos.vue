@@ -123,7 +123,7 @@
 
                                     ||
 
-                                    'PUBLICO GENERAL'
+                                    'ORD 101'
 
                                 )
                                     .toUpperCase()
@@ -328,12 +328,17 @@ function getEmoji(
             ''
 
         )
+            .trim()
             .toUpperCase()
 
     if (
 
         nombre ===
         'PUBLICO GENERAL'
+
+        ||
+
+        /^ORD\s*\d+$/.test(nombre)
 
     ) {
 

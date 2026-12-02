@@ -85,6 +85,39 @@
             </button>
 
             <!-- ======================================
+                 📊 REPORTE
+            ====================================== -->
+
+            <button class="
+                    w-full
+                    text-left
+                    px-3
+                    py-2
+                    rounded-lg
+                    hover:bg-gray-100
+                    transition
+                    flex
+                    items-center
+                    gap-2
+                " @click="
+                    verReporte
+                ">
+
+                <i class="
+                        fa
+                        fa-bar-chart
+                        text-orange-500
+                    "></i>
+
+                <span>
+
+                    Reporte
+
+                </span>
+
+            </button>
+
+            <!-- ======================================
                  ❌ CERRAR
             ====================================== -->
 
@@ -131,7 +164,9 @@ const emit =
 
         'nuevo',
 
-        'nuevo-cliente'
+        'nuevo-cliente',
+
+        'reporte'
 
     ])
 
@@ -219,6 +254,20 @@ function nuevoCliente() {
 
     emit(
         'nuevo-cliente'
+    )
+
+    close()
+
+}
+
+/* ======================================
+   📊 REPORTE
+====================================== */
+
+function verReporte() {
+
+    emit(
+        'reporte'
     )
 
     close()

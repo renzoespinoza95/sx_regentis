@@ -10,11 +10,11 @@ export default defineConfig(({ mode }) => {
   return {
 
     /**
-     * 🔥 BASE WEB ABSOLUTA
-     * Forzamos '/' para que el despliegue web tradicional cargue siempre
-     * los assets desde la raíz, sin importar qué tan profunda sea la ruta de Vue Router.
+     * BASE:
+     * - Desarrollo local (npm run dev): '/'
+     * - Producción (npm run build): '/ofer/' para regentis.app/ofer/
      */
-    base: '/',
+    base: mode === 'production' ? '/ofer/' : '/',
 
     plugins: [
       vue(),

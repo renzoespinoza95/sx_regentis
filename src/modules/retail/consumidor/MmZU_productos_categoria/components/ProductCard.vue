@@ -13,28 +13,28 @@
                 'https://barsi-img.b-cdn.net/recursos/6qz5.png'
                 " class="max-w-full max-h-full object-contain" />
 
-            <div class="absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center shadow cursor-pointer z-10"
-                :style="{ background: '#FD7635' }" @click.stop="onFavoritoClick($event)">
-                <i class="fa fa-heart text-white text-xs"></i>
+            <div class="pc-heart absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center shadow cursor-pointer z-10"
+                @click.stop="onFavoritoClick($event)">
+                <i class="fa fa-heart text-xs"></i>
             </div>
 
         </div>
 
         <div class="p-1">
 
-            <div class="text-sm font-semibold text-gray-800 line-clamp-2 leading-tight h-[36px]">
+            <div class="pc-name text-sm font-semibold line-clamp-2 leading-tight h-[36px]">
                 {{ producto.name }}
             </div>
 
-            <div class="flex items-center text-xs text-yellow-400 mt-1">
-                ★ 5
-                <span class="text-gray-400 ml-1">
+            <div class="flex items-center text-xs mt-1">
+                <span class="pc-star">★ 5</span>
+                <span class="pc-stock ml-1">
                     | Stock: {{ Number(producto.stock || 0) }}
                 </span>
             </div>
 
             <div class="flex items-center gap-2 mt-2">
-                <span class="text-orange-500 font-bold">
+                <span class="pc-price font-bold">
                     S/{{ producto.price }}
                 </span>
             </div>
@@ -44,7 +44,7 @@
         <div class="px-3 pb-3">
 
             <button v-if="Number(producto.stock) > 0"
-                class="w-full bg-[#FD7635] text-white py-2 rounded-xl text-sm font-semibold shadow-md hover:scale-[1.02] active:scale-95 transition"
+                class="pc-btn w-full py-2 rounded-xl text-sm font-semibold shadow-md hover:scale-[1.02] active:scale-95 transition"
                 @click.stop="abrirCantidadDialog">
                 Agregar
             </button>
@@ -101,6 +101,10 @@ function flyToTarget(e, targetId) {
         return
     }
 
+    /* El clon va dentro de .tn-page (no en body) para conservar
+       los colores del tema durante la animación */
+    const host = card.closest('.tn-page') || document.body
+
     const clone = card.cloneNode(true)
     const rect = card.getBoundingClientRect()
     const targetRect = target.getBoundingClientRect()
@@ -114,7 +118,7 @@ function flyToTarget(e, targetId) {
         pointerEvents: 'none'
     })
 
-    document.body.appendChild(clone)
+    host.appendChild(clone)
 
     gsap.to(clone, {
         x: targetRect.left - rect.left,
@@ -241,3 +245,35 @@ async function onFavoritoClick(e) {
     }
 }
 </script>
+
+<style scoped>
+/*
+ * Solo colores: toman el tema si existe (variables del base_css/estilo_css)
+ * y, si no hay tema, conservan los colores originales.
+ */
+.pc-name {
+    color: var(--text, #1f2937);
+}
+
+.pc-star {
+    color: var(--secondary, #facc15);
+}
+
+.pc-stock {
+    color: var(--ink-soft, #9ca3af);
+}
+
+.pc-price {
+    color: var(--primary, #f97316);
+}
+
+.pc-heart {
+    background: var(--primary, #FD7635);
+    color: var(--on-primary, #fff);
+}
+
+.pc-btn {
+    background: var(--primary, #FD7635);
+    color: var(--on-primary, #fff);
+}
+</style>

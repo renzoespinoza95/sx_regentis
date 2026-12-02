@@ -1,22 +1,21 @@
 <template>
 
-  <div class="relative -mt-16 mx-auto max-w-md bg-white rounded-3xl p-5 shadow-xl">
+  <div class="detalle-card relative -mt-16 mx-auto max-w-md p-5">
 
     <div class="relative">
 
-      <div class="absolute top-0 right-0 w-10 h-10 rounded-full flex items-center justify-center shadow cursor-pointer"
-        :style="{ background: '#FD7635' }" @click.stop="onFavoritoClick($event)">
-        <i class="fa fa-heart text-white text-sm"></i>
+      <div class="btn-fav absolute top-0 right-0 w-10 h-10 rounded-full flex items-center justify-center cursor-pointer"
+        @click.stop="onFavoritoClick($event)">
+        <i class="fa fa-heart text-sm"></i>
       </div>
 
-      <h2 class="text-lg font-semibold text-gray-800 pr-12 leading-tight min-h-[44px]">
+      <h2 class="detalle-title text-lg pr-12 leading-tight min-h-[44px]">
         {{ producto?.name || 'Cargando...' }}
       </h2>
 
       <div v-if="categoriasDelProducto.length" class="flex flex-wrap gap-2 mt-1">
         <button v-for="cat in categoriasDelProducto" :key="cat.category_id" @click="irACategoria(cat)"
-          class="text-white text-xs px-2.5 py-0.5 rounded-full font-medium shadow-sm transition active:scale-95 select-none"
-          style="background: #f97316;">
+          class="chip-cat text-xs px-2.5 py-0.5 rounded-full font-medium transition active:scale-95 select-none">
           📁 <span class="capitalize">{{ cat.name }}</span>
         </button>
       </div>
@@ -25,18 +24,13 @@
 
     <DetalleRating />
 
-    <div class="mt-3 text-gray-800 font-semibold text-lg">
+    <div class="precio-base mt-3 font-semibold text-lg">
       S/ {{ producto?.price || '--' }}
     </div>
 
     <DetalleCounter ref="counterRef" />
 
-    <div class="
-        mt-4
-        text-center
-        text-gray-700
-        font-semibold
-    ">
+    <div class="calculo mt-4 text-center font-semibold">
 
       S/
 
@@ -54,7 +48,7 @@
 
       =
 
-      <span class="text-green-600">
+      <span class="calculo-total">
 
         S/{{ total }}
 
@@ -62,37 +56,21 @@
 
     </div>
 
-    <div v-if="
-      producto?.precio_volumen?.length
-    " class="
-        mt-4
-        text-left
-        bg-gray-50
-        rounded-xl
-        p-3
-        text-xs
-    ">
+    <div v-if="producto?.precio_volumen?.length" class="vol-box mt-4 text-left rounded-xl p-3 text-xs">
 
-      <div class="
-            font-semibold
-            mb-2
-        ">
+      <div class="vol-title font-semibold mb-2">
 
         💰 Precios por volumen
 
       </div>
 
-      <div v-for="r in producto.precio_volumen" :key="r.cantidad_desde" class="
-            flex
-            justify-between
-            py-1
-        ">
+      <div v-for="r in producto.precio_volumen" :key="r.cantidad_desde" class="flex justify-between py-1">
 
         <span>
 
           {{ r.nombre_rango }}
 
-          <span class="text-gray-500">
+          <span class="vol-desde">
 
             (
 
@@ -106,10 +84,7 @@
 
         </span>
 
-        <span class="
-                font-semibold
-                text-green-600
-            ">
+        <span class="vol-precio font-semibold">
 
           S/
 
@@ -129,22 +104,11 @@
 
     <div class="mt-4">
 
-      <div class="
-    text-xs
-    font-bold
-    text-gray-400
-    uppercase
-    tracking-wide
-    mb-1
-  ">
+      <div class="desc-label text-xs font-bold uppercase tracking-wide mb-1">
         Descripción
       </div>
 
-      <p class="
-    text-gray-500
-    text-sm
-    leading-relaxed
-  ">
+      <p class="desc-text text-sm leading-relaxed">
         {{
           producto?.description
           ||
@@ -154,27 +118,9 @@
 
     </div>
 
-    <div v-if="variantesOpciones.length > 0" class="
-mt-4
-rounded-2xl
-overflow-hidden
-border
-border-yellow-200
-bg-gradient-to-br
-from-yellow-50
-via-white
-to-orange-50
-shadow-sm
-">
+    <div v-if="variantesOpciones.length > 0" class="var-box mt-4 overflow-hidden shadow-sm">
 
-      <div class="
-px-4
-py-3
-bg-gradient-to-r
-from-[#FD7635]
-to-[#ffb347]
-text-white
-">
+      <div class="var-head px-4 py-3">
 
         <div class="text-sm font-black tracking-wide">
           ✨ Opciones disponibles
@@ -191,30 +137,15 @@ text-white
 
       <div class="p-3 space-y-2">
 
-        <button v-for="(op, index) in variantesOpciones" :key="index" type="button" class="
-    relative
-    w-full
-    flex
-    items-center
-    rounded-xl
-    bg-white
-    border
-    px-3
-    py-3
-    text-left
-    active:scale-[0.98]
-    transition
-    overflow-hidden
-  " :class="varianteSeleccionada === op
-    ? 'border-green-400 ring-2 ring-green-200'
-    : 'border-orange-100'
-    " @click="seleccionarVariante(op)">
+        <button v-for="(op, index) in variantesOpciones" :key="index" type="button"
+          class="opt-btn relative w-full flex items-center px-3 py-3 text-left active:scale-[0.98] transition overflow-hidden"
+          :class="{ 'opt-selected': varianteSeleccionada === op }" @click="seleccionarVariante(op)">
 
           <div v-if="varianteSeleccionada === op" class="pl-2 pr-3 flex items-center justify-center shrink-0">
-            <i class="fa fa-check-circle text-green-500 text-2xl drop-shadow-sm"></i>
+            <i class="fa fa-check-circle opt-check text-2xl drop-shadow-sm"></i>
           </div>
 
-          <div class="font-bold text-gray-800 text-sm flex-1">
+          <div class="font-bold text-sm flex-1">
             {{ op.valor }}
           </div>
 
@@ -225,16 +156,12 @@ text-white
     </div>
 
     <button v-if="Number(producto?.stock) > 0"
-      class="mt-6 w-full py-3 rounded-full text-white font-semibold shadow-lg active:scale-95 hover:scale-[1.01] transition"
-      :style="btnStyle" @click="onPedirAhora($event)">
+      class="btn-pedir mt-6 w-full py-3 rounded-full font-semibold shadow-lg active:scale-95 hover:scale-[1.01] transition"
+      @click="onPedirAhora($event)">
       Pedir ahora
     </button>
 
-    <div v-else class="mt-6 w-full py-3 rounded-full text-center font-bold tracking-wider
-         bg-gradient-to-r from-red-50 via-red-100 to-red-50
-         border border-red-200
-         text-red-500
-         shadow-inner">
+    <div v-else class="agotado mt-6 w-full py-3 rounded-full text-center font-bold tracking-wider">
 
       ✦ PRODUCTO AGOTADO ✦
 
@@ -246,11 +173,10 @@ text-white
 
 <script setup>
 import { ref, computed } from 'vue'
-import { useMercado } from '../../../../../services/useMercado.js'
 import { gsap } from 'gsap'
 import GsapConfetti from '../../../../../components/layout/GsapConfetti.vue'
 import { useUsuario } from '../../../../../services/usuarioService.js'
-import { useTienda } from '../../../../../services/useTienda.js' // 🔥 NUEVO: Importar estado de tienda
+import { useTienda } from '../../../../../services/useTienda.js'
 import DetalleRating from './DetalleRating.vue'
 import DetalleCounter from './DetalleCounter.vue'
 import { useAnonimo } from '../../../../../services/anonimoService.js'
@@ -260,7 +186,7 @@ const confettiRef = ref(null)
 const counterRef = ref(null)
 
 const router = useRouter()
-const { data: tiendaData } = useTienda() // 🔥 NUEVO: Consumir la data reactiva global de la tienda 
+const { data: tiendaData } = useTienda()
 
 const { usuario } = useUsuario()
 const user = computed(() => usuario.value?.user || null)
@@ -271,7 +197,7 @@ const props = defineProps({
   producto: Object
 })
 
-// 🔥 NUEVO: Propiedad computada que busca dinámicamente las categorías cruzando los datos 
+// Busca dinámicamente las categorías cruzando los datos de la tienda
 const categoriasDelProducto = computed(() => {
   if (!props.producto?.product_id || !tiendaData.value?.categorias) return []
 
@@ -307,54 +233,20 @@ const variantesOpciones = computed(() => {
 
 const emit = defineEmits(['toast', 'update:variante'])
 const neg_id = computed(() => user.value?.neg_id || 0)
-const { mercado } = useMercado()
-
-const btnStyle = computed(() => ({
-  background: mercado.value?.topnavbar_color || '#f97316'
-}))
 
 const { addProducto } = useAnonimo()
 
-function flyToHeart(e) {
-  const card = e.target.closest('.bg-white')
-  const heart = document.getElementById('icon-heart-header')
-
-  if (!card || !heart) {
-    emit('toast', { text: 'No se pudo animar ❌', type: 'error' })
-    return
-  }
-
-  const clone = card.cloneNode(true)
-  const rect = card.getBoundingClientRect()
-  const heartRect = heart.getBoundingClientRect()
-
-  Object.assign(clone.style, {
-    position: 'fixed',
-    top: rect.top + 'px',
-    left: rect.left + 'px',
-    width: rect.width + 'px',
-    zIndex: 9999,
-    pointerEvents: 'none'
-  })
-
-  document.body.appendChild(clone)
-
-  gsap.to(clone, {
-    x: heartRect.left - rect.left,
-    y: heartRect.top - rect.top,
-    scale: 0.2,
-    opacity: 0.5,
-    duration: 0.7,
-    ease: "power2.inOut",
-    onComplete: () => clone.remove()
-  })
-}
-
+/*
+  El clon se agrega dentro de .tn-page (no en body) para que conserve
+  las variables CSS del tema durante la animación.
+*/
 function flyToTarget(e, targetId) {
-  const card = e.target.closest('.bg-white')
+  const card = e.target.closest('.detalle-card')
   const target = document.getElementById(targetId)
 
   if (!card || !target) return
+
+  const host = card.closest('.tn-page') || document.body
 
   const clone = card.cloneNode(true)
   const rect = card.getBoundingClientRect()
@@ -365,11 +257,12 @@ function flyToTarget(e, targetId) {
     top: rect.top + 'px',
     left: rect.left + 'px',
     width: rect.width + 'px',
+    margin: '0',
     zIndex: 9999,
     pointerEvents: 'none'
   })
 
-  document.body.appendChild(clone)
+  host.appendChild(clone)
 
   gsap.to(clone, {
     x: targetRect.left - rect.left,
@@ -402,7 +295,6 @@ const total = computed(() => {
 })
 
 function irACategoria(cat) {
-  // Te redirige a la ruta exacta solicitada pasando el ID o slug de la categoría 
   router.push(`/MmZU_productos_categoria/${cat.category_id}`)
 }
 
@@ -516,3 +408,122 @@ async function onPedirAhora(e) {
   }
 }
 </script>
+
+<style scoped>
+.detalle-card {
+  /* variables internas derivadas del tema */
+  --cb: var(--card-bg, color-mix(in srgb, var(--bg) 30%, #fff));
+  --ok: var(--total-color, var(--primary));
+
+  background: var(--cb);
+  color: var(--text);
+  border: 2px solid var(--line);
+  border-radius: var(--radius, 24px);
+  box-shadow: var(--shadow);
+  font-family: var(--font-body, inherit);
+}
+
+.detalle-card button {
+  font-family: inherit;
+}
+
+.detalle-title {
+  color: var(--title-color, var(--primary));
+  font-family: var(--font-title, inherit);
+  font-weight: var(--title-weight, 600);
+}
+
+.btn-fav {
+  background: var(--primary);
+  color: var(--on-primary, #fff);
+  box-shadow: var(--shadow);
+  border: 2px solid var(--cb);
+}
+
+.chip-cat {
+  background: var(--secondary);
+  color: var(--text);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 18%, transparent);
+}
+
+.precio-base {
+  color: var(--title-color, var(--primary));
+  font-family: var(--font-title, inherit);
+}
+
+.calculo {
+  color: var(--text);
+}
+
+.calculo-total {
+  color: var(--ok);
+}
+
+.vol-box {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+
+.vol-title {
+  color: var(--title-color, var(--primary));
+  font-family: var(--font-title, inherit);
+}
+
+.vol-desde {
+  color: var(--ink-soft);
+}
+
+.vol-precio {
+  color: var(--ok);
+}
+
+.desc-label {
+  color: var(--secondary-ink);
+}
+
+.desc-text {
+  color: var(--ink-soft);
+}
+
+.var-box {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: linear-gradient(135deg, var(--soft), var(--cb));
+}
+
+.var-head {
+  background: linear-gradient(90deg,
+      var(--primary),
+      color-mix(in srgb, var(--primary) 65%, var(--secondary)));
+  color: var(--on-primary, #fff);
+}
+
+.opt-btn {
+  background: var(--cb);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  color: var(--text);
+}
+
+.opt-btn.opt-selected {
+  border-color: var(--ok);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ok) 28%, transparent);
+}
+
+.opt-check {
+  color: var(--ok);
+}
+
+.btn-pedir {
+  background: var(--primary);
+  color: var(--on-primary, #fff);
+  font-family: var(--font-title, inherit);
+}
+
+.agotado {
+  background: var(--soft);
+  border: 1px dashed var(--line);
+  color: var(--secondary-ink);
+}
+</style>

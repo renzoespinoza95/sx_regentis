@@ -40,7 +40,8 @@ import axios from 'axios'
 import { watchEffect, onMounted, onUnmounted, ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 
-import RegHeader from '../reg_principal/components/RegHeader.vue'
+// ✅ Correcto:
+import RegHeader from './components/RegHeader.vue'
 import DashScreenList from './components/DashScreenList.vue'
 
 import { useUsuario } from '../../services/usuarioService.js'

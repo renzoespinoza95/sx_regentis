@@ -1,9 +1,8 @@
 <template>
 
-    <div class="absolute text-white w-14 h-14 rounded-2xl shadow-xl flex items-center justify-center"
-        :class="delay ? 'animate-float2' : 'animate-float'" :style="{ background: bg }">
+    <div class="fi" :class="delay ? 'animate-float2' : 'animate-float'" :style="{ background: bg }">
 
-        <i :class="`fa ${icon} text-2xl`"></i>
+        <i :class="`fa ${icon}`"></i>
 
     </div>
 
@@ -22,6 +21,21 @@ defineProps({
 </script>
 
 <style scoped>
+.fi {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border: var(--bw) solid var(--ink);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+    color: var(--ink);
+    font-size: 1.4rem;
+}
+
 @keyframes floaty {
 
     0%,

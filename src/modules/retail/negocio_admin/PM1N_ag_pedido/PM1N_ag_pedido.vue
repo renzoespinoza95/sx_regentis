@@ -41,7 +41,7 @@
 
         </div>
 
-        <OptionsDialog ref="optionsRef" @nuevo="nuevo" @nuevo-cliente="abrirCrearCliente" />
+        <OptionsDialog ref="optionsRef" @nuevo="nuevo" @nuevo-cliente="abrirCrearCliente" @reporte="irReporte" />
         <EditarCantidadDialog ref="editRef" @update="updateProducto" />
         <AppSnackbar ref="snackbarRef" />
         <CrearClienteDialog ref="crearClienteRef" />
@@ -59,6 +59,7 @@ import {
     provide
 }
     from 'vue'
+import { useRouter } from 'vue-router'
 import { useMercado } from '../../../../services/useMercado.js'
 import { cssToObject } from '../../../../services/useCss.js'
 import axios from 'axios'
@@ -93,6 +94,7 @@ import VoucherModal
     from './components/VoucherModal.vue'
 
 
+const router = useRouter()
 const { mercado } = useMercado()
 const addRef = ref(null)
 const API =
@@ -146,10 +148,128 @@ const crearClienteRef =
     ref(null)
 
 const publicoGeneralId =
-    ref(1)
+    ref(0)
+
+const publicoGeneralNombre =
+    ref('PUBLICO GENERAL')
+
+const ordenActualNombre =
+    ref('ORD 101')
 
 const creandoBorrador =
     ref(false)
+
+function getSiguienteNombreOrden() {
+
+    let maxNum = 100
+
+    pedidos.value.forEach(p => {
+
+        const nombre =
+            String(
+                p.cliente_nombre || ''
+            )
+                .trim()
+                .toUpperCase()
+
+        const match =
+            nombre.match(/^ORD\s*(\d+)$/)
+
+        if (match) {
+
+            const num =
+                Number(match[1])
+
+            if (num > maxNum) {
+                maxNum = num
+            }
+
+        }
+
+    })
+
+    return `ORD ${maxNum + 1}`
+
+}
+
+async function buscarClienteDni0001() {
+
+    try {
+
+        const seguridad =
+            firma()
+
+        const r =
+            await axios.post(
+
+                `${API}/FjeU/clienteListar`,
+
+                {
+
+                    neg_id:
+                        getNegId(),
+
+                    xin:
+                        seguridad.xin,
+
+                    yuan:
+                        seguridad.yuan
+
+                }
+
+            )
+
+        if (
+            r.data?.status === 'ok'
+        ) {
+
+            const lista =
+                r.data.data || []
+
+            const negActual =
+                Number(getNegId())
+
+            const encontrado =
+                lista.find(c =>
+                    String(c.dni || '').trim() === '0001'
+                    && (Number(c.cliente_id) !== 1 || negActual === 1)
+                )
+
+            if (encontrado) {
+
+                publicoGeneralId.value =
+                    Number(encontrado.cliente_id)
+
+                publicoGeneralNombre.value =
+                    String(
+                        encontrado.nombre || 'PUBLICO GENERAL'
+                    ).trim()
+
+                return encontrado
+
+            }
+
+        }
+
+        publicoGeneralId.value = 0
+
+        return null
+
+    }
+    catch (e) {
+
+        console.error(
+            'ERROR BUSCAR CLIENTE DNI 0001',
+            e
+        )
+
+        publicoGeneralId.value = 0
+
+        return null
+
+    }
+
+}
 
 function openEdit(p) {
     editRef.value.open(p)
@@ -252,29 +372,38 @@ async function nuevo() {
 
     try {
 
-        toastRef.value?.show({
+        if (pedidoActivoId.value) {
 
-            text:
-                'Guardando por seguridad...',
+            toastRef.value?.show({
 
-            type:
-                'info'
+                text:
+                    'Guardando por seguridad...',
 
-        })
+                type:
+                    'info'
 
-        await guardarBorradorActual()
+            })
 
-        await crearNuevoBorrador()
+            await guardarBorradorActual()
 
-        toastRef.value?.show({
+        }
 
-            text:
-                'Nuevo pedido creado',
+        const creado =
+            await crearNuevoBorrador()
 
-            type:
-                'success'
+        if (creado) {
 
-        })
+            toastRef.value?.show({
+
+                text:
+                    'Nuevo pedido creado',
+
+                type:
+                    'success'
+
+            })
+
+        }
 
     }
     catch (e) {
@@ -297,10 +426,19 @@ async function nuevo() {
 
 async function guardarBorradorActual() {
 
+    if (!pedidoActivoId.value) {
+        return
+    }
+
     try {
 
         const seguridad =
             firma()
+
+        const nombreGuardar =
+            ordenActualNombre.value
+            || form.value?.cliente
+            || getSiguienteNombreOrden()
 
         await axios.post(
 
@@ -330,16 +468,10 @@ async function guardarBorradorActual() {
 
                     ||
 
-                    1,
+                    publicoGeneralId.value,
 
                 cliente_nombre:
-
-                    form.value
-                        ?.cliente
-
-                    ||
-
-                    'PUBLICO GENERAL',
+                    nombreGuardar,
 
                 fecha:
 
@@ -383,7 +515,7 @@ async function guardarBorradorActual() {
         if (pedido) {
 
             pedido.cliente_nombre =
-                form.value.cliente
+                nombreGuardar
 
         }
 
@@ -409,6 +541,34 @@ async function crearNuevoBorrador() {
     creandoBorrador.value =
         true
 
+    const cliente0001 =
+        await buscarClienteDni0001()
+
+    if (!cliente0001) {
+
+        toastRef.value?.show({
+
+            text:
+                'No existe un cliente con DNI 0001 para este negocio',
+
+            type:
+                'error'
+
+        })
+
+        creandoBorrador.value =
+            false
+
+        return false
+
+    }
+
+    const clienteIdAsignar =
+        Number(cliente0001.cliente_id)
+
+    const nombreOrden =
+        getSiguienteNombreOrden()
+
     const seguridad =
         firma()
 
@@ -428,10 +588,10 @@ async function crearNuevoBorrador() {
                     getUsuId(),
 
                 cliente_id:
-                    publicoGeneralId.value,
+                    clienteIdAsignar,
 
                 cliente_nombre:
-                    'PUBLICO GENERAL',
+                    nombreOrden,
 
                 fecha:
                     getFechaHoy(),
@@ -458,16 +618,19 @@ async function crearNuevoBorrador() {
     pedidoActivoId.value =
         nuevoId
 
+    ordenActualNombre.value =
+        nombreOrden
+
     form.value = {
 
         fecha:
             getFechaHoy(),
 
         cliente_id:
-            publicoGeneralId.value,
+            clienteIdAsignar,
 
         cliente:
-            'PUBLICO GENERAL',
+            publicoGeneralNombre.value,
 
         tipo_pago:
             'EFECTIVO'
@@ -485,6 +648,8 @@ async function crearNuevoBorrador() {
 
     creandoBorrador.value =
         false
+
+    return true
 
 }
 
@@ -555,16 +720,21 @@ function nuevoPedido() {
 
     productos.value = []
 
+    ordenActualNombre.value =
+        getSiguienteNombreOrden()
+
     form.value = {
 
         fecha:
             getFechaHoy(),
 
         cliente_id:
-            publicoGeneralId.value,
+            publicoGeneralId.value || null,
 
         cliente:
-            'PUBLICO GENERAL',
+            publicoGeneralId.value
+                ? publicoGeneralNombre.value
+                : '',
 
         tipo_pago_id:
             1
@@ -615,6 +785,16 @@ async function guardarVenta() {
 
     }
 
+    if (!form.value.cliente_id) {
+
+        snackbarRef.value?.open(
+            'No existe un cliente con DNI 0001 para este negocio'
+        )
+
+        return
+
+    }
+
 
     try {
 
@@ -654,7 +834,7 @@ async function guardarVenta() {
                 getUsuId(),
 
             cliente_id:
-                form.value.cliente_id || 1,
+                form.value.cliente_id,
 
             modo_order:
                 'PAGO_DIRECTO',
@@ -775,37 +955,24 @@ async function guardarVenta() {
 
             pedidoActivoId.value = 0
 
-            productos.value = []
-
-            form.value = {
-
-                fecha:
-                    getFechaHoy(),
-
-                cliente_id:
-                    null,
-
-                cliente:
-                    '',
-
-                tipo_pago:
-                    'EFECTIVO'
-
-            }
-
             // 🔥 LIMPIAR
             productos.value = []
 
+            ordenActualNombre.value =
+                getSiguienteNombreOrden()
+
             form.value = {
 
                 fecha:
                     getFechaHoy(),
 
                 cliente_id:
-                    publicoGeneralId.value,
+                    publicoGeneralId.value || null,
 
                 cliente:
-                    'PUBLICO GENERAL',
+                    publicoGeneralId.value
+                        ? publicoGeneralNombre.value
+                        : '',
 
                 tipo_pago:
                     'EFECTIVO'
@@ -870,6 +1037,12 @@ function abrirCrearCliente() {
 
 }
 
+function irReporte() {
+
+    router.push('/qrrs_reporte_venta')
+
+}
+
 async function onSelectCliente(cliente) {
 
     form.value.cliente_id =
@@ -877,6 +1050,10 @@ async function onSelectCliente(cliente) {
 
     form.value.cliente =
         cliente.nombre
+
+    const esPg =
+        publicoGeneralId.value > 0
+        && Number(cliente.cliente_id) === Number(publicoGeneralId.value)
 
     const pedido =
         pedidos.value.find(
@@ -895,10 +1072,27 @@ async function onSelectCliente(cliente) {
 
         )
 
+    if (esPg) {
+
+        const ordExistente =
+            /^ORD\s*\d+$/i.test(String(pedido?.cliente_nombre || '').trim())
+                ? pedido.cliente_nombre
+                : getSiguienteNombreOrden()
+
+        ordenActualNombre.value =
+            ordExistente
+
+    } else {
+
+        ordenActualNombre.value =
+            cliente.nombre
+
+    }
+
     if (pedido) {
 
         pedido.cliente_nombre =
-            cliente.nombre
+            ordenActualNombre.value
 
         pedido.cliente_id =
             cliente.cliente_id
@@ -933,7 +1127,7 @@ const form = ref({
         null,
 
     cliente:
-        'PUBLICO GENERAL',
+        '',
 
     tipo_pago:
         'EFECTIVO'
@@ -947,9 +1141,13 @@ const form = ref({
 const isPublicoGeneral =
     computed(() => {
 
-        return Number(
-            form.value?.cliente_id
-        )
+        return publicoGeneralId.value > 0
+
+            &&
+
+            Number(
+                form.value?.cliente_id
+            )
 
             ===
 
@@ -997,33 +1195,26 @@ async function cargarCategoriasInfo() {
         ) {
 
             /* ======================================
-               🔥 IDS
+               🔥 CLIENTE DNI 0001
             ====================================== */
 
-            publicoGeneralId.value =
-
-                Number(
-
-                    r.data
-                        ?.publico_general_id
-
-                    ||
-
-                    1
-
-                )
+            const cliente0001 =
+                await buscarClienteDni0001()
 
             /* ======================================
                🔥 DEFAULT CLIENTE
             ====================================== */
 
             if (
-                !form.value.cliente_id
+                cliente0001
+                && !form.value.cliente_id
             ) {
 
                 form.value.cliente_id =
+                    Number(cliente0001.cliente_id)
 
-                    publicoGeneralId.value
+                form.value.cliente =
+                    publicoGeneralNombre.value
 
             }
 
@@ -1213,6 +1404,17 @@ async function seleccionarPedido(
         const data =
             r.data.data
 
+        const rawNombre =
+            String(
+                data.cliente_nombre || ''
+            ).trim()
+
+        const esOrdenGenerica =
+            /^ORD\s*\d+$/i.test(rawNombre)
+
+        ordenActualNombre.value =
+            rawNombre || getSiguienteNombreOrden()
+
         form.value = {
 
             fecha:
@@ -1222,7 +1424,9 @@ async function seleccionarPedido(
                 data.cliente_id,
 
             cliente:
-                data.cliente_nombre,
+                esOrdenGenerica
+                    ? publicoGeneralNombre.value
+                    : (rawNombre || publicoGeneralNombre.value),
 
             tipo_pago:
                 data.tipo_pago
@@ -1275,6 +1479,28 @@ async function eliminarPedido(
         if (
             !pedidos.value.length
         ) {
+
+            pedidoActivoId.value = 0
+
+            productos.value = []
+
+            form.value = {
+
+                fecha:
+                    getFechaHoy(),
+
+                cliente_id:
+                    publicoGeneralId.value || null,
+
+                cliente:
+                    publicoGeneralId.value
+                        ? publicoGeneralNombre.value
+                        : '',
+
+                tipo_pago:
+                    'EFECTIVO'
+
+            }
 
             await crearNuevoBorrador()
 

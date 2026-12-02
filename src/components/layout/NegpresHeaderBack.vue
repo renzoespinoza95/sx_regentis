@@ -1,68 +1,64 @@
 <template>
 
-  <div class="tn-header fixed top-0 left-0 right-0 z-50">
+  <header class="nh" :style="{ '--nh-fallback': colorFallback }">
 
-    <!-- IZQUIERDA: VOLVER -->
-    <div class="tn-header-left">
+    <!-- Volver -->
+    <button v-if="!isNegocioHome" type="button" class="nh-btn" aria-label="Volver" @click="goBack">
 
-      <button v-if="!isNegocioHome" type="button" class="tn-icon-btn" aria-label="Volver" @click="goBack">
+      <i class="fa fa-arrow-left"></i>
 
-        <i class="fa fa-arrow-left"></i>
+    </button>
 
-      </button>
+    <!-- Marca -->
+    <div class="nh-brand">
 
-    </div>
+      <img class="nh-logo" :src="data?.negocio?.img_logo || LOGO_DEFAULT" alt="Logo">
 
-    <!-- CENTRO: MARCA -->
-    <div class="tn-brand">
-
-      <img class="tn-brand-logo" :src="data?.negocio?.img_logo || LOGO_DEFAULT" alt="Logo">
-
-      <span class="tn-brand-name">
+      <span class="nh-title">
         {{ titulo }}
       </span>
 
     </div>
 
-    <!-- DERECHA: ACCIONES -->
-    <div class="tn-header-right">
+    <!-- Acciones -->
+    <div class="nh-actions">
 
-      <!-- CARRITO ANONIMO -->
-      <button v-if="!isLogged" id="icon-carrito-header" type="button" class="tn-icon-btn" aria-label="Carrito"
+      <!-- Carrito anónimo -->
+      <button v-if="!isLogged" id="icon-carrito-header" type="button" class="nh-btn" aria-label="Carrito"
         @click="irCarritoAnonimo">
 
         <i class="fa fa-shopping-cart"></i>
 
-        <span v-if="carritoCount > 0" class="tn-badge">
+        <span v-if="carritoCount > 0" class="nh-badge">
           {{ carritoCount }}
         </span>
 
       </button>
 
-      <!-- COMPARTIR -->
-      <button type="button" class="tn-icon-btn" aria-label="Compartir" @click="showCompartir = true">
+      <!-- Compartir -->
+      <button type="button" class="nh-btn" aria-label="Compartir" @click="showCompartir = true">
 
         <i class="fa fa-share-alt"></i>
 
       </button>
 
-      <!-- NO LOGUEADO -->
-      <button v-if="!isLogged" type="button" class="tn-icon-btn" aria-label="Ingresar" @click="irLogin">
+      <!-- Sin sesión -->
+      <button v-if="!isLogged" type="button" class="nh-btn" aria-label="Ingresar" @click="irLogin">
 
         <i class="fa fa-user"></i>
 
       </button>
 
-      <!-- LOGUEADO -->
-      <button v-else type="button" class="tn-icon-btn" aria-label="Menú" @click="abrirMenuUsuario">
+      <!-- Con sesión -->
+      <button v-else type="button" class="nh-btn" aria-label="Menú" @click="abrirMenuUsuario">
 
-        <span class="tn-avatar">
+        <span class="nh-avatar">
 
           <img :src="user?.img_perfil || 'https://picsum.photos/80'" alt="Perfil">
 
         </span>
 
-        <span v-if="favoritosCount > 0" class="tn-badge">
+        <span v-if="favoritosCount > 0" class="nh-badge">
           {{ favoritosCount }}
         </span>
 
@@ -70,9 +66,9 @@
 
     </div>
 
-  </div>
+  </header>
 
-  <!-- MODALES -->
+  <!-- Modales -->
   <ModalUsuario v-model="showModalUsuario" />
   <ModalMenuUsuario v-model="showMenuUsuario" />
   <LoginSelectorDialog v-model="showLoginSelector" @registrarse="loginFirebase" @pin="showPinDialog = true" />
@@ -86,6 +82,7 @@
 
 import { useRouter, useRoute } from 'vue-router'
 import { useUsuario } from '../../services/usuarioService.js'
+import { useMercado } from '../../services/useMercado.js'
 import ModalUsuario from '../ModalUsuario.vue'
 import ModalMenuUsuario from '../ModalMenuUsuario.vue'
 import { useTienda } from '../../services/useTienda.js'
@@ -145,6 +142,8 @@ const props = defineProps({
 
 const { data } = useTienda()
 
+const { mercado } = useMercado()
+
 const {
   anonimo,
   setNegocio
@@ -173,6 +172,17 @@ const api = axios.create({
 
 const router = useRouter()
 const route = useRoute()
+
+/* =========================================
+   COLOR (fuera de la tienda no hay tema)
+========================================= */
+
+const colorFallback = computed(() => {
+
+  return mercado.value?.topnavbar_color
+    || '#FD7635'
+
+})
 
 /* =========================================
    ESTADO
@@ -415,3 +425,131 @@ const carritoCount = computed(() => {
 })
 
 </script>
+
+<style scoped>
+/*
+ * Barra superior plana (flat UI).
+ * Colores, en orden de prioridad:
+ *   --nh-bg / --nh-fg  -> para forzar un color desde fuera
+ *   --primary / --on-primary -> los pone el tema de la tienda
+ *   --nh-fallback -> color del mercado (pantallas sin tema)
+ */
+.nh {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 66px;
+  padding: 0 0.75rem;
+  background: var(--nh-bg, var(--primary, var(--nh-fallback, #fd7635)));
+  color: var(--nh-fg, var(--on-primary, #fff));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* ---------- Botones de ícono ---------- */
+
+.nh-btn {
+  position: relative;
+  display: grid;
+  flex: 0 0 42px;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.nh-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.nh-btn:active {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(0.92);
+}
+
+/* ---------- Marca ---------- */
+
+.nh-brand {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.nh-logo {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  padding: 2px;
+  border-radius: 12px;
+  background: #fff;
+  object-fit: cover;
+}
+
+.nh-title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Acciones ---------- */
+
+.nh-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.nh-avatar {
+  display: block;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.nh-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- Contadores ---------- */
+
+.nh-badge {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 2px solid var(--nh-bg, var(--primary, var(--nh-fallback, #fd7635)));
+  border-radius: 50rem;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  line-height: 1;
+}
+</style>

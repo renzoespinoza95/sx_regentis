@@ -10,11 +10,11 @@
             <!-- ==================== CON TEMA ==================== -->
             <template v-if="tematizado">
 
-                <!-- Imagen con aro -->
-                <div class="tn-ring" :class="{ active: i === active }">
+                <!-- Imagen con borde de olas (igual que "Más vendidos") -->
+                <div class="side-blob tn-blob-wrap" :class="{ 'is-active': i === active }">
 
-                    <div class="tn-ring-img w-14 h-14">
-                        <img :src="getImg(cat, i)" :alt="cat.name" />
+                    <div class="tn-blob">
+                        <img :src="getImg(cat, i)" :alt="cat.name" loading="lazy" />
                     </div>
 
                 </div>
@@ -178,6 +178,41 @@ function stopDrag() {
 .grabbing {
     cursor: grabbing;
     user-select: none;
+}
+
+/* ==========================================
+   🌀 CÍRCULO CON OLAS (SOLO CON TEMA)
+   La forma, el fondo y la sombra vienen de
+   .tn-blob-wrap / .tn-blob del base_css.
+========================================== */
+
+.tn-side .side-blob {
+    width: 72px;
+    margin: 0;
+    transition: filter 0.25s;
+}
+
+.tn-side .side-blob .tn-blob {
+    transition: transform 0.3s, background 0.25s;
+}
+
+.tn-side .tn-side-item:hover .side-blob .tn-blob {
+    transform: scale(1.06) rotate(-2deg);
+}
+
+/* Seleccionado: borde de olas con el color primario + brillo */
+.tn-side .side-blob.is-active {
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--primary) 70%, transparent));
+}
+
+.tn-side .side-blob.is-active .tn-blob {
+    background: var(--primary);
+    transform: scale(1.1);
+}
+
+/* No seleccionado: un poco más suave */
+.tn-side .side-blob:not(.is-active) .tn-blob>img {
+    opacity: 0.9;
 }
 
 /* ==========================================

@@ -1,17 +1,15 @@
 <template>
   <div class="flex items-center justify-center gap-3 mt-4">
 
-    <button class="text-white w-8 h-8 rounded-lg flex items-center justify-center shadow" :style="btnStyle"
-      @click="decrement">
+    <button class="counter-btn w-8 h-8 rounded-lg flex items-center justify-center shadow" @click="decrement">
       -
     </button>
 
-    <span class="text-gray-800 font-medium">
+    <span class="counter-qty font-medium">
       {{ qty }}
     </span>
 
-    <button class="text-white w-8 h-8 rounded-lg flex items-center justify-center shadow" :style="btnStyle"
-      @click="increment">
+    <button class="counter-btn w-8 h-8 rounded-lg flex items-center justify-center shadow" @click="increment">
       +
     </button>
 
@@ -19,18 +17,11 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
-import { useMercado } from '../../../../../services/useMercado.js'
+import { ref } from 'vue'
 
 const qty = ref(1)
 
 defineExpose({ qty })
-
-const { mercado } = useMercado()
-
-const btnStyle = computed(() => ({
-  background: mercado.value?.topnavbar_color || '#f97316'
-}))
 
 function increment() {
   qty.value++
@@ -40,3 +31,23 @@ function decrement() {
   if (qty.value > 1) qty.value--
 }
 </script>
+
+<style scoped>
+.counter-btn {
+  background: var(--primary);
+  color: var(--on-primary, #fff);
+  font-family: inherit;
+  transition: transform .15s;
+}
+
+.counter-btn:active {
+  transform: scale(.92);
+}
+
+.counter-qty {
+  color: var(--text);
+  min-width: 1.5rem;
+  text-align: center;
+  font-family: var(--font-title, inherit);
+}
+</style>

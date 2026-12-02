@@ -1,6 +1,6 @@
 <template>
 
-  <div class="tn-page min-h-screen pt-[66px]" :class="{ 'tienda-theme': temaActivo }" :style="fondoStyle">
+  <div class="tn-page min-h-screen pt-[66px]" :class="{ 'tienda-theme': temaActivo }" :style="rootStyle">
 
     <!-- 🔥 MISMO HEADER DE NEGOCIO -->
     <NegpresHeader />
@@ -8,7 +8,7 @@
     <!-- CONTENIDO -->
     <div class="content-container">
 
-      <div v-if="!producto" class="text-center mt-10 text-gray-500">
+      <div v-if="!producto" class="text-center mt-10" style="color: var(--ink-soft)">
         Cargando producto...
       </div>
 
@@ -183,6 +183,35 @@ const fondoStyle = computed(() => {
 
 })
 
+/* =========================
+   🎨 VARIABLES POR DEFECTO
+   (solo cuando la tienda NO tiene tema con base_css,
+    así los componentes hijos siempre usan var(--primary), etc.)
+========================= */
+
+const varsPorDefecto = computed(() => ({
+  '--bg': '#f9fafb',
+  '--primary': mercado.value?.topnavbar_color || '#f97316',
+  '--secondary': '#ffb347',
+  '--accent': '#FD7635',
+  '--text': '#1f2937',
+  '--on-primary': '#ffffff',
+  '--radius': '24px',
+  '--soft': '#f9fafb',
+  '--ink-soft': '#6b7280',
+  '--secondary-ink': '#9ca3af',
+  '--line': '#fde7d3',
+  '--shadow': '0 20px 25px -5px rgba(0,0,0,.1), 0 8px 10px -6px rgba(0,0,0,.1)',
+  '--card-bg': '#ffffff',
+  '--title-color': '#1f2937',
+  '--total-color': '#16a34a'
+}))
+
+const rootStyle = computed(() => {
+  if (temaActivo.value) return {}
+  return { ...varsPorDefecto.value, ...fondoStyle.value }
+})
+
 const props = defineProps({
   product_id: Number,
   title: String,
@@ -233,5 +262,6 @@ watch(producto, (p) => {
   width: 100%;
   max-width: 1400px;
   margin: auto;
+  padding-bottom: 96px;
 }
 </style>

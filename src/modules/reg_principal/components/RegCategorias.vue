@@ -1,27 +1,19 @@
 <template>
-  <div class="flex gap-2 flex-wrap">
-    <span v-for="cat in categorias" :key="cat.rubro_id" @click="seleccionar(cat)" :class="[
+  <div class="flex gap-2.5 flex-wrap">
 
-      'px-3 py-1 rounded-full text-xs cursor-pointer transition-all duration-300 border shadow-sm hover:scale-105',
+    <!-- TODOS -->
+    <span :class="['rp-cat', { active: !categoriaSeleccionada }]" @click="seleccionar(null)">
+      ✨ Todos
+    </span>
 
-      categoriaSeleccionada?.rubro_id === cat.rubro_id
-
-        ?
-
-        'bg-[#FD7635] text-white border-[#FD7635] shadow-lg scale-105'
-
-        :
-
-        'bg-white text-gray-700 border-gray-200'
-
-    ]
-
-      ">
+    <span v-for="cat in categorias" :key="cat.rubro_id" @click="seleccionar(cat)"
+      :class="['rp-cat', { active: categoriaSeleccionada?.rubro_id === cat.rubro_id }]">
 
       {{ cat.icono || '❔' }}
       {{ cat.nombre }}
 
     </span>
+
   </div>
 </template>
 <script setup>
@@ -64,7 +56,7 @@ const categorias =
   })
 
 /* =========================================
-🔥 CLICK
+🔥 CLICK (null = quitar el filtro)
 ========================================= */
 
 function seleccionar(cat) {
@@ -76,4 +68,38 @@ function seleccionar(cat) {
 
 </script>
 
-<style scoped></style>
+<style scoped>
+.rp-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .4rem .95rem;
+  background: #fff;
+  color: var(--ink);
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--pill);
+  box-shadow: var(--shadow-sm);
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: var(--label-ls);
+  text-transform: var(--label-case);
+  cursor: pointer;
+  user-select: none;
+  transition: transform .1s, box-shadow .1s, background .15s;
+}
+
+.rp-cat:hover {
+  background: color-mix(in srgb, var(--chip-active) 40%, #fff);
+}
+
+.rp-cat:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.rp-cat.active {
+  background: var(--chip-active);
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+</style>
